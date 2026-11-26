@@ -7,7 +7,7 @@
 - Versión: FASE2-SEG-BLOCK-01.
 - Alcance: todos los agentes.
 - Propietario: arquitecto con aprobación del usuario.
-- Estado de validación: consultas informativas auditadas, runner 42/42 y bloqueos de ejecución dinámica comprobados; cobertura no exhaustiva.
+- Estado de validación: consultas informativas auditadas, runner 114/114 y bloqueos de ejecución dinámica comprobados; cobertura no exhaustiva.
 
 ### Reglas generales
 

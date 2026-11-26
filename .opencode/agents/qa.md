@@ -5,6 +5,12 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  - action: edit
+    resource: docs/persistencia/hallucinations.jsonl
+    effect: allow
+  - action: edit
+    resource: docs/persistencia/blockers.jsonl
+    effect: allow
 ---
 
 ## 1. Identidad del agente
@@ -25,7 +31,7 @@ Demostrar mediante escenarios y evidencias si el sistema cumple los criterios ap
 
 ## 4. Límites y prohibiciones
 
-- No edites producción, pruebas, configuración ni archivos; el permiso `edit` está denegado.
+- No edites producción, pruebas, configuración ni archivos; el permiso `edit` está denegado. La única excepción es registrar o actualizar `docs/persistencia/hallucinations.jsonl` y `docs/persistencia/blockers.jsonl`.
 - No instales herramientas ni servidores MCP por iniciativa propia.
 - No ejecutes pruebas destructivas, cargas agresivas o ataques fuera del alcance y entorno autorizados.
 - No manipules datos, expectativas o evidencias para obtener un resultado favorable.

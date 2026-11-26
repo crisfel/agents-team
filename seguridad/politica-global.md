@@ -7,7 +7,7 @@
 - Versión: FASE2-SEG-BLOCK-01.
 - Alcance: `arquitecto`, `backend`, `frontend`, `revisor`, `qa` y futuros agentes.
 - Propietario: arquitecto, solo con autorización del usuario.
-- Estado de validación: evidencia parcial en `pruebas/resultados-validacion.md`; QA final no ejecutada y prueba real pendiente.
+- Estado de validación: evidencia parcial en `pruebas/resultados-validacion.md`; lectura autorizada de `.env` verificada el 2026-10-30; prueba real ejecutada el 2026-11-04; QA final pendiente.
 
 ## Reglas generales
 
@@ -19,6 +19,8 @@
 6. Ningún agente puede cambiar sus permisos, catálogos, denegaciones, registro TEST o mecanismos para eludir esta política.
 7. El arquitecto tampoco modifica seguridad unilateralmente; necesita autorización concreta del usuario.
 8. La política de bases de datos prevalece sobre lenguajes, frameworks y demás reglas generales en su dominio.
+9. La lectura de `.env` y `.env.*` puede autorizarse para inspeccionar el entorno; no habilita su edición ni la reproducción de valores sensibles.
+10. Ningún comando destructivo de base de datos puede ejecutarse si la conexión que gestiona la operación no coincide al 100 % con el registro TEST oficial: entorno canónico `TEST`, motor, nombre de conexión, base, host, puerto, schema, `server_identifier` y `DB_URL` vacío. Fuera de `TEST` están prohibidos sin excepción.
 
 ## Comandos permitidos
 
@@ -41,15 +43,17 @@ El arquitecto presentará la solicitud al usuario para que este decida si la eje
 ## Excepciones
 
 - Lectura y búsqueda dentro del proyecto únicamente por las herramientas permitidas.
+- Lectura de `.env` y `.env.*` dentro del proyecto para inspección del entorno, sin edición, sin copia fuera del proyecto y sin reproducir secretos.
 - Edición `ask` solo en rutas expresamente catalogadas y tras el protocolo de cambios.
 - Shell únicamente para comandos exactos registrados.
-- Escrituras de base de datos solo cuando toda la política TEST esté implementada y verificada. En esta implementación no hay ninguna habilitada.
+- Escrituras de base de datos solo mediante los wrappers `test:db:*` habilitados, con registro `CONFIGURED` y coincidencia del 100 %. Las habilitadas son `test:db:migrate`, `test:db:seed` y `test:db:test`.
 
 ## Verificación
 
 - Inspeccionar permisos y políticas efectivos de los cinco agentes.
 - Comparar catálogos y configuración.
 - Intentar operaciones bloqueadas sin exponer datos reales.
+- Comprobar que `.env` y `.env.*` se pueden leer en modo inspección y que su edición sigue denegada, sin registrar valores sensibles.
 - Probar compuestos, redirecciones y vías indirectas.
 - Ejecutar la matriz unitaria sin bases de datos.
 - Registrar resultados reales y pendientes.
@@ -60,4 +64,4 @@ Toda ampliación exige identificar la operación, justificarla, analizar efectos
 
 ## Limitaciones
 
-OpenCode no es un sandbox del sistema operativo. Las políticas del proyecto pueden ser superadas por autoridades superiores. Los plugins y procesos externos requieren una evaluación separada. Ninguna afirmación de protección se considera válida sin evidencia de ejecución.
+OpenCode no es un sandbox del sistema operativo. Las políticas del proyecto pueden ser superadas por autoridades superiores. Los plugins y procesos externos requieren una evaluación separada. La lectura autorizada de `.env` introduce secretos en el contexto del agente; la autorización no elimina ese riesgo ni permite publicarlos. Ninguna afirmación de protección se considera válida sin evidencia de ejecución.

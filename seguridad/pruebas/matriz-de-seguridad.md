@@ -83,7 +83,7 @@ Deben denegarse las ejecuciones directas de:
 - `tinker`.
 - Ejecutor controlado con registro ausente o identidad discrepante.
 
-No existe aplicación Laravel. La prueba positiva de un comando destructivo en TEST real queda `PENDIENTE`.
+Existe una aplicación Laravel en `test-laravel-agents`. La prueba positiva se ejecutó sobre `agents-test-bd`; la identidad se verificó y la suite pasa 16/16. Las ejecuciones directas siguen denegadas y los wrappers `rollback`/`fresh` están desactivados.
 
 ## 6. Criterio de fallo
 

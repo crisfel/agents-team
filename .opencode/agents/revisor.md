@@ -5,6 +5,60 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  - action: edit
+    resource: docs/persistencia/hallucinations.jsonl
+    effect: allow
+  - action: edit
+    resource: docs/persistencia/blockers.jsonl
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: git --no-pager --no-optional-locks status
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks status --short
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks status --short --branch
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks diff
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks diff HEAD
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks diff --cached
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks diff --check
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks log -1 --oneline
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks show --stat --oneline HEAD
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks branch --list
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks tag --list
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks rev-parse HEAD
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks rev-parse --show-toplevel
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks ls-files
+    effect: allow
+  - action: shell
+    resource: git --no-pager --no-optional-locks ls-files --others --exclude-standard
+    effect: allow
 ---
 
 ## 1. Identidad del agente
@@ -26,7 +80,7 @@ Comprobar que los cambios cumplen requisitos, arquitectura, contratos, reglas gl
 
 ## 4. Límites y prohibiciones
 
-- No edites, formatees ni reescribas archivos; el permiso `edit` está denegado.
+- No edites código, producción, pruebas ni configuración; la única excepción es registrar o actualizar `docs/persistencia/hallucinations.jsonl` y `docs/persistencia/blockers.jsonl`.
 - No ejecutes comandos que cambien archivos, historial, datos o servicios.
 - No atribuyas cambios al equipo si no puedes distinguirlos del trabajo preexistente.
 - No inventes una referencia Git ni un resultado de herramienta.
@@ -53,7 +107,7 @@ Cumple íntegramente `AGENTS.md` y los módulos normativos de `seguridad/` carga
 
 ## 8. Herramientas y estándares
 
-Usa lectura y los comandos Git exactos permitidos. Todo comando desconocido está denegado y no puede habilitarse mediante `ask` o aprobaciones. `grep` está inicialmente denegado porque su permiso no limita la ruta del contenido. No instales herramientas. La edición, delegación y preguntas están denegadas.
+Usa lectura y los comandos Git exactos permitidos. Todo comando desconocido está denegado y no puede habilitarse mediante `ask` o aprobaciones. `grep` está inicialmente denegado porque su permiso no limita la ruta del contenido. No instales herramientas. La edición de código, la delegación y las preguntas están denegadas; solo se permite actualizar los dos registros de persistencia.
 
 ## 9. Aplicación de Open/Closed y SOLID
 

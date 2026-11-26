@@ -149,6 +149,7 @@ No instalar servidores MCP, Playwright, analizadores, plugins ni extensiones por
 ## 9. Seguridad y datos sensibles
 
 - No exponer credenciales, secretos, tokens, datos personales ni información sensible en archivos, logs, informes o consultas externas.
+- La lectura de `.env` y `.env.*` puede autorizarse para inspeccionar el entorno; no autoriza su edición ni la reproducción de valores sensibles.
 - No ejecutar pruebas destructivas ni ataques contra sistemas o datos no autorizados.
 - Limitar las pruebas de seguridad al alcance y entorno aprobados.
 - Analizar los riesgos aplicables: inyección SQL o de comandos, XSS, CSRF, SSRF, validación, autorización, autenticación, exposición de datos, archivos, path traversal, límites, permisos, logs, concurrencia, dependencias y configuración insegura.
@@ -279,6 +280,12 @@ Si no hubo modificaciones, indicarlo expresamente.
 - Dependencias no disponibles.
 - Resultados no verificados.
 
+### Persistencia
+
+- Alucinaciones registradas y cerradas en `docs/persistencia/hallucinations.jsonl`.
+- Bloqueantes registrados y cerrados en `docs/persistencia/blockers.jsonl`.
+- Elementos `OPEN` que impiden el cierre.
+
 ### Conclusión
 
 Seleccionar un estado justificado por evidencias:
@@ -323,14 +330,62 @@ Una tarea solo puede considerarse terminada cuando:
 6. Se comunicaron las limitaciones del entorno.
 7. Se realizó la revisión independiente.
 8. QA verificó el resultado cuando correspondía al alcance.
+9. No hay alucinaciones ni bloqueantes críticos en estado `OPEN` en los registros de la sección 18.
+10. La autoevaluación de todos los elementos `OPEN` quedó registrada y los elementos resueltos se cerraron con evidencia.
 
 Si una prueba no pudo ejecutarse, no se presenta como aprobada. El informe final debe indicar resultado completo, parcial o bloqueado, junto con defectos y comprobaciones pendientes.
 
 ## 17. Alcance de la infraestructura y evolución
 
-- La persistencia histórica avanzada de QA queda fuera de alcance; no crear bases de datos, hojas de cálculo, sistemas de notas ni repositorios históricos por iniciativa propia.
+- La persistencia histórica avanzada de QA queda fuera de alcance; no crear bases de datos, hojas de cálculo, sistemas de notas ni repositorios históricos por iniciativa propia, salvo los dos registros JSONL de la sección 18.
 - La seguridad de ejecución se rige por los módulos de `seguridad/`, con denegación por defecto y sin ampliación mediante aprobaciones genéricas.
 - `seguridad/bases-de-datos/test-database.md` es el único registro TEST autorizado. No inventar su contenido ni cambiarlo sin nombre, verificación real y confirmación del usuario.
 - Los futuros agentes se añadirán desde la plantilla estándar, con responsabilidad, límites, permisos y colaboraciones propios, y heredarán primero la denegación global.
 - Mantener la entrada normativa global y añadir únicamente los puntos de integración necesarios.
 - Si cambian estructuras, flujos o configuraciones documentadas, actualizar la documentación correspondiente mediante las autorizaciones aplicables.
+
+## 18. Registro de alucinaciones y bloqueantes
+
+Existen únicamente dos registros de persistencia:
+
+- `docs/persistencia/hallucinations.jsonl`: alucinaciones, invenciones y afirmaciones no verificadas.
+- `docs/persistencia/blockers.jsonl`: bloqueantes que impiden continuar o verificar.
+
+Formato JSONL: un objeto JSON por línea, UTF-8, sin secretos, credenciales ni datos personales. Cada línea representa el estado actual de un registro.
+
+### Campos de alucinación
+
+`id`, `created_at`, `updated_at`, `task_id`, `agent`, `status`, `type`, `claim`, `reason`, `expected`, `observed`, `detected_by`, `severity`, `resolution`, `close_evidence`, `notes`.
+
+- `agent`: rol que generó o posee el registro (`arquitecto`, `backend`, `frontend`, `revisor`, `qa`).
+- `status`: `OPEN` o `CLOSED`.
+- `type`: `HALLUCINATION`, `INVENTION` o `UNVERIFIED`.
+- `detected_by`: `self`, `revisor`, `qa`, `test` o `user`.
+- `resolution`: `CORRECTED`, `VERIFIED`, `NOT_REPRODUCIBLE` o `null`.
+- `close_evidence`: obligatorio para `CLOSED`; debe ser verificable.
+
+### Campos de bloqueante
+
+`id`, `created_at`, `updated_at`, `task_id`, `agent`, `status`, `description`, `reason`, `impact`, `severity`, `resolution`, `close_evidence`, `notes`.
+
+- `agent`: rol encargado de resolverlo.
+- `status`: `OPEN` o `CLOSED`.
+- `resolution`: `RESOLVED`, `CANCELLED` o `null`.
+- `close_evidence`: obligatorio para `CLOSED`.
+
+### Cuándo registrar
+
+- Alucinación o invención: cuando se afirme un hecho no verificado, se invente un archivo, API, comando, prueba, resultado, versión o capacidad, o se detecte una suposición no comprobada.
+- Bloqueante: cuando una tarea no pueda continuar o verificarse por dependencia, permiso, entorno, contrato, defecto o ausencia de evidencia.
+
+### Autoevaluación obligatoria
+
+Después de cada tarea, cada agente:
+
+1. Recorre **todos** los registros `OPEN` de ambos archivos, no solo los de la tarea actual. `task_id` se conserva solo como metadato de trazabilidad, no como filtro obligatorio.
+2. Para cada uno, analiza si la tarea que acaba de hacer resuelve esa alucinación o bloqueante concreto, con evidencia verificable.
+3. Si la tarea lo resuelve, actualiza `status`, `updated_at`, `resolution` y `close_evidence`.
+4. Si no la resuelve o no puede comprobarse, lo deja `OPEN` y explica por qué no aplica.
+5. Informa en su reporte los elementos cerrados y los que siguen `OPEN`, indicando la evidencia o el motivo de cada uno.
+
+No se cierra por cambio de tarea, por agotar ciclos ni por conveniencia. Sin evidencia, el registro sigue `OPEN`. Un elemento crítico `OPEN` impide `COMPLETADO_VERIFICADO`. El arquitecto revisa ambos archivos antes del cierre y consolida los `OPEN` en el informe final.
