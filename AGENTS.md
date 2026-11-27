@@ -453,3 +453,21 @@ Después de cada tarea, cada agente:
 5. Informa en su reporte los elementos cerrados y los que siguen `OPEN`, indicando la evidencia o el motivo de cada uno.
 
 No se cierra por cambio de tarea, por agotar ciclos ni por conveniencia. Sin evidencia, el registro sigue `OPEN`. Un elemento crítico `OPEN` impide `COMPLETADO_VERIFICADO`. El arquitecto revisa ambos archivos antes del cierre y consolida los `OPEN` en el informe final.
+
+## 19. Especificación del proyecto
+
+- Al escanear un proyecto, el arquitecto actualiza `docs/especificacion-proyecto.md`.
+- La especificación contiene, de momento, solo `Lenguajes`, `Frameworks` y `Bases de datos`.
+- Cada bloque se basa en evidencia real; si no se detecta, se indica `no detectado`.
+- Incluir solo tecnologías que el proyecto use o configure; excluir herramientas de la máquina, shells, editores y dependencias no usadas.
+- Si se añade, modifica o elimina un lenguaje, framework o base de datos, se actualiza el bloque correspondiente.
+- No se declara una base activa solo por una extensión o dependencia.
+
+### 19.1 Altas, cambios y bajas de stack
+
+- Toda solicitud para añadir, cambiar o retirar un lenguaje, framework o base de datos actualiza `docs/especificacion-proyecto.md` en la misma tarea, antes de implementar.
+- Si la solicitud aún no está implementada, se registra con estado `Solicitado` y la petición como evidencia; no se presenta como `Usado`.
+- Cuando exista código, manifiesto o configuración real, se cambia a `Usado` con evidencia.
+- Si se retira, se elimina el bloque solo después de comprobar que no queda código, dependencia o configuración que lo use.
+- Si la solicitud afecta seguridad, permisos, dependencias o bases de datos, se aplica el protocolo de autorización y se registra como pendiente hasta aprobación.
+- La especificación no se actualiza para herramientas de la máquina ni para tecnologías no usadas.
