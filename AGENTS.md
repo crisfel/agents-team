@@ -207,6 +207,70 @@ Cada tarea delegada especificará objetivo, alcance, entradas, resultados, contr
 
 La aprobación del plan no sustituye autorizaciones específicas para líneas existentes, instalaciones o acciones sensibles.
 
+### 12.1 Flujo obligatorio de delegación
+
+- El arquitecto **no implementa código de producción**. Su responsabilidad es analizar, planificar, definir contratos, asignar tareas, coordinar, revisar evidencias y consolidar.
+- Toda implementación se delega a `backend` o `frontend` según el área. `revisor` y `qa` no implementan.
+- Antes de editar, el arquitecto crea un paquete de delegación con: tarea, alcance, contratos, archivos o áreas, editor único, dependencias, criterios de aceptación, pruebas, restricciones y autorizaciones.
+- Ninguna tarea pasa a `EN_IMPLEMENTACION` sin asignación explícita. Ninguna se cierra sin informe del implementador, revisión independiente y QA.
+- El arquitecto no edita los archivos asignados a un especialista. Si necesita un cambio, lo solicita al editor responsable.
+- **Excepción por solicitud del usuario:** si el usuario pide explícitamente que un agente concreto realice una acción, la autorización se limita a esa tarea. No se extiende a tareas posteriores ni se convierte en excepción permanente. Al completar la tarea, se reanuda el flujo normal.
+- Si el usuario pide explícitamente que el arquitecto implemente, se registra la desviación con alcance, motivo, autorización y evidencia; el arquitecto puede ejecutar solo esa tarea y no puede autoaprobar la revisión ni el QA.
+- Una autorización genérica de desarrollo, una aprobación de plan o una instrucción de continuar no autorizan al arquitecto a implementar directamente ni a omitir la delegación.
+- Las instrucciones Markdown no son un sandbox técnico: el cumplimiento se audita en el informe mediante el registro de delegación y las evidencias de cada agente.
+
+### 12.2 Flujo canónico de extremo a extremo
+
+Este es el flujo obligatorio para toda tarea de análisis, implementación, corrección o ampliación. Se aplica en cualquier proyecto que use este `AGENTS.md`, con independencia del stack. Los agentes `backend`, `frontend`, `revisor` y `qa` deben aplicarlo desde su primer mensaje; el `arquitecto` no puede omitir ninguna puerta. Las definiciones de `.opencode/agents/` desarrollan el rol de cada agente dentro de esta secuencia y no pueden sustituirla ni eliminar sus puertas. Si una definición de agente contradice este flujo, prevalece este `AGENTS.md`.
+
+#### Secuencia obligatoria
+
+1. **Recepción y análisis — `arquitecto`.** Comprender el requerimiento real, inspeccionar el proyecto, identificar stack, restricciones y trabajo preexistente, y formular las preguntas esenciales. Definir criterios de aceptación y riesgos. Salida: análisis, dudas y alcance propuesto. Estado: `EN_ANALISIS`. No se implementa nada en esta fase.
+
+2. **Plan y aprobación — `arquitecto` + usuario.** Presentar alcance, arquitectura, tareas, contratos, propietarios de archivos, pruebas, riesgos, herramientas, autorizaciones necesarias y evidencias esperadas. Esperar aprobación explícita. Estado: `PLAN_PENDIENTE_APROBACION` → `EN_PREPARACION`. Sin aprobación no hay implementación.
+
+3. **Preparación y delegación — `arquitecto`.** Cerrar contratos (rutas, datos, errores, autenticación, autorización, paginación, estados de interfaz), dependencias y propiedad de archivos. Crear un paquete de delegación por especialista con el contenido exigido en el §12.1. Estado: `EN_PREPARACION` → `EN_IMPLEMENTACION`. Ninguna tarea entra en implementación sin editor único y contrato explícito.
+
+4. **Implementación — `backend` o `frontend`.** Implementar solo lo aprobado, respetar la propiedad de archivos y el protocolo de líneas existentes. Ejecutar las pruebas proporcionales al riesgo y no manipularlas. Salida: informe obligatorio del §14 con archivos, comandos reales, pruebas, resultados, limitaciones, modificaciones de líneas existentes y autoevaluación de persistencia. El arquitecto registra la transición a `EN_REVISION` cuando el informe y las evidencias están completos.
+
+5. **Revisión independiente — `revisor`.** Revisar cambios, archivos no versionados, contratos, arquitectura, seguridad, regresiones, autorizaciones y pruebas. Salida: hallazgos con identificador estable, severidad, ubicación, evidencia, reproducción, esperado/observado, impacto, responsable, ciclo y estado; veredicto `APROBADO`, `APROBADO_CON_OBSERVACIONES` o `RECHAZADO`. El arquitecto registra `EN_QA` si aprueba o solo deja observaciones no bloqueantes, o `EN_CORRECCION` si hay hallazgos que impiden avanzar. El revisor no edita.
+
+6. **Corrección de revisión — `arquitecto` → `backend`/`frontend`.** El arquitecto remite cada hallazgo al implementador responsable conservando identificador, ciclo, evidencia, reproducción y contexto. El implementador reproduce el fallo, corrige solo lo aprobado, ejecuta pruebas y entrega informe de corrección. Estado: `EN_CORRECCION` → `EN_REVISION`. No se cambia el identificador ni se reinicia el ciclo.
+
+7. **Nueva revisión — `revisor`.** Verificar la corrección real y las regresiones relacionadas. Si aprueba, el arquitecto registra `EN_QA`. Si el hallazgo persiste, se abre un nuevo ciclo con el mismo identificador, hasta el máximo del §13. El revisor no corrige.
+
+8. **QA funcional, integración, E2E y seguridad — `qa`.** Derivar escenarios de los criterios aprobados: camino feliz, casos negativos, límites, errores, permisos y roles, aislamiento entre tenants, regresión y flujo E2E con el ejecutor de navegador autorizado. Salida: matriz de escenarios con resultados reales, defectos con reproducción y evidencia, pruebas no ejecutadas y veredicto. Estado: `EN_QA`; si hay defectos, el arquitecto registra `EN_CORRECCION`; si aprueba, la tarea queda lista para el cierre. No se declara aprobada una prueba no ejecutada.
+
+9. **Corrección de QA — `arquitecto` → `backend`/`frontend`.** Mismo relay que en la revisión. Si la corrección altera comportamiento o líneas ya revisadas, vuelve primero al `revisor`; si no, `qa` revalida el escenario afectado y las regresiones relacionadas. Estado: `EN_CORRECCION` → `EN_REVISION` o `EN_QA`. Se conserva el identificador y el ciclo.
+
+10. **Cierre — `arquitecto`.** Consolidar implementación, comandos y pruebas reales, revisión, QA, autorizaciones, ciclos consumidos, limitaciones, defectos persistentes y autoevaluación de persistencia. Estado: `COMPLETADA` o `COMPLETADA_CON_LIMITACIONES`; `BLOQUEADA` o `NO_SATISFACTORIA` cuando corresponda. La puerta exige los criterios del §16 y que no queden elementos críticos `OPEN` en `docs/persistencia/*.jsonl`.
+
+#### Reglas de relay y prohibiciones de salto
+
+- `revisor` y `qa` entregan sus hallazgos al `arquitecto`; el `arquitecto` los asigna al implementador responsable. No se presupone canal directo entre subagentes.
+- El `arquitecto` conserva el `sessionID` real y transmite el hallazgo completo, sin resumir hasta perder evidencia, reproducción, severidad o condiciones.
+- No se ejecuta QA antes de que la revisión independiente esté aprobada.
+- No se cierra una tarea antes de que QA haya verificado los criterios esenciales.
+- El `arquitecto` no implementa código de producción ni edita archivos asignados a un especialista.
+- `revisor` y `qa` no editan la implementación que evalúan ni manipulan pruebas, datos o evidencias.
+- Las dudas de negocio, alcance, instalación, líneas existentes o acciones destructivas se escalan al usuario; no se resuelven por suposición.
+- Si una fase no puede cumplirse, se marca `BLOQUEADA` o `PENDIENTE_AUTORIZACION_USUARIO`; no se simula su cumplimiento.
+
+#### Playwright y pruebas E2E
+
+- QA debe ejecutar el flujo completo con el ejecutor E2E autorizado del proyecto, no solo pruebas unitarias o de integración.
+- En este proyecto el comando autorizado es `npx playwright test --config=tests/e2e/playwright.config.ts`, únicamente sobre la base TEST, con guard, seed y limpieza antes y después, marcadores de escritura y credenciales en un archivo ignorado por Git. En otro proyecto se usa el ejecutor E2E que autorice su política, con las mismas garantías de entorno, datos y limpieza.
+- La matriz E2E debe cubrir el flujo completo y los casos pertinentes: camino feliz, permisos y roles, aislamiento entre tenants, validaciones y errores, límites, regresión de módulos afectados y comportamiento responsive cuando aplique.
+- Si el ejecutor E2E no está disponible o no puede ejecutarse, QA lo reporta como **no verificado** y el arquitecto decide si se bloquea o se cierra con limitaciones. No se declara `COMPLETADO_VERIFICADO` sin esa evidencia.
+
+#### Ciclos, escalamiento y definición de terminado
+
+- El máximo es de tres ciclos por hallazgo o conjunto relacionado, conforme al §13. Renombrar el hallazgo no reinicia el contador.
+- Tras el tercer ciclo fallido, el arquitecto escala al usuario con causa raíz conocida, evidencia acumulada y alternativas; no declara resuelto el defecto.
+- Una tarea solo está terminada cuando: el requisito aprobado está implementado; el informe del implementador contiene evidencias reales; la revisión independiente aprobó; QA ejecutó los escenarios esenciales, incluida la E2E cuando aplique; los hallazgos están resueltos o documentados; no hay elementos críticos `OPEN` en persistencia; y el informe final declara limitaciones y estado justificado.
+
+Este flujo vive en `AGENTS.md` y no depende de `docs/`. Si un proyecto necesita documentación auxiliar, esta se referencia desde aquí y se declara subordinada; no reemplaza ni duplica las puertas anteriores.
+
 ## 13. Hallazgos y máximo de tres ciclos
 
 Todo hallazgo debe incluir identificador, requisito, severidad, ubicación o escenario, evidencia, reproducción, resultado esperado y observado, impacto, responsable, ciclo y estado.
